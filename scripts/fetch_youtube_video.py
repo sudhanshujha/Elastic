@@ -1,3 +1,9 @@
+# Quick-and-dirty single-video lookup: scrapes the watch page HTML and pulls
+# the embedded ytInitialPlayerResponse JSON blob via regex, instead of using
+# yt_dlp like fetch_youtube_playlist.py does. No extra dependency, but it's
+# fragile -- breaks if YouTube renames/restructures that inline blob. Use
+# fetch_youtube_playlist.py (pass a single video URL, no &list=) for anything
+# that needs to be reliable.
 import re
 import json
 import requests

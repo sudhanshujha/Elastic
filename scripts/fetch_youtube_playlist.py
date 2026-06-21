@@ -1,3 +1,12 @@
+# Scrapes a YouTube playlist (or a single video, if the URL has no playlist)
+# into data/<id>.json using yt_dlp, which talks to YouTube's own metadata
+# endpoints rather than scraping page HTML -- more robust than the regex
+# approach in fetch_youtube_video.py, at the cost of the yt_dlp dependency.
+#
+# Output is NOT data/songs.json directly: that's the curated/renamed copy
+# the rest of the pipeline (scripts/build_bulk_ndjson.py) reads from. Re-run
+# this script to refresh raw data, then copy/rename the result over
+# data/songs.json once you're happy with it.
 import os
 import json
 import random
@@ -10,8 +19,10 @@ import yt_dlp
 
 VIDEO_URL = "https://www.youtube.com/watch?v=6u0TDGt2Bug&list=PLts4tK3mHyxahqqNUDeI44XUdeJANInvW"
 
-OUTPUT_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUTPUT_DIR = os.path.join(REPO_ROOT, "data")
 LOG_PATH = os.path.join(OUTPUT_DIR, "youtube_errors.log")
+os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 logger = logging.getLogger("youtube")
 logger.setLevel(logging.INFO)
@@ -76,6 +87,7 @@ if playlist_id:
             logger.error(f"Failed to fetch metadata for video {video_id} (playlist {playlist_id}): {e}")
 
         if index < total:
+            # Randomized delay to avoid tripping YouTube's rate limiting/bot detection.
             delay = random.uniform(0, 5)
             time.sleep(delay)
 

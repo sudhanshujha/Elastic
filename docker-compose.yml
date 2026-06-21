@@ -1,13 +1,17 @@
+# Local sandbox only -- not safe to expose beyond localhost as configured.
+# xpack.security.enabled=false means anyone reaching port 9200 has full
+# unauthenticated read/write/delete access to Elasticsearch. Fine for a
+# single-node local dev box, never for anything network-reachable.
 services:
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:9.0.0
     container_name: elasticsearch
     environment:
-      - discovery.type=single-node
+      - discovery.type=single-node # no cluster formation/HA -- one shard, one point of failure
       - xpack.security.enabled=false
     ports:
       - "9200:9200"
-    
+
   kibana:
     image: docker.elastic.co/kibana/kibana:9.0.0
     container_name: kibana
